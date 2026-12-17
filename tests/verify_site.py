@@ -124,7 +124,7 @@ def required_content():
     text = re.sub(r"\s+", " ", "".join(parsed().text)).lower()
     needles = [
         "yiming zheng", "undergraduate student", "nanjing university",
-        "agent memory",
+        "kuang yaming honors school", "agent memory",
         "large language models", "national scholarship", "star group",
         "institute of computing technology", "research intern",
         "nov 2026 – present", "november 2026", "2024 – present",
@@ -139,6 +139,14 @@ def required_content():
     role_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", role.group(1))).strip().lower()
     assert role_text == "undergraduate student nanjing university", f"sidebar role should be two lines only, got: {role_text!r}"
     assert "department" not in role_text, "sidebar must not list a department"
+    edu = re.search(r"<h3 class=\"subhead\">Education</h3>\s*<ol class=\"timeline\">(.*?)</ol>", raw, re.S)
+    assert edu, "education timeline not found"
+    edu_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", edu.group(1))).strip().lower()
+    assert "nanjing university" in edu_text, f"education entry missing university: {edu_text!r}"
+    assert "kuang yaming honors school" in edu_text, f"education entry missing school: {edu_text!r}"
+    assert "computer science and technology" in edu_text, f"education entry missing major: {edu_text!r}"
+    assert "b.eng" not in edu_text, f"education entry should no longer use B.Eng. wording: {edu_text!r}"
+    assert "department" not in edu_text, f"education entry must not list a department: {edu_text!r}"
     for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct", "nov"):
         assert needle in raw.lower(), f"missing in raw html: {needle}"
 
