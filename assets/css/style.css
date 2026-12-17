@@ -553,6 +553,7 @@ img.profile__avatar {
 
 .timeline__date {
   flex: none;
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--muted);
