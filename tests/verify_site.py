@@ -152,6 +152,37 @@ def required_content():
 
 
 @check
+def email_reveal():
+    p = parsed()
+    buttons = [d for t, d in p.elements if t == "button" and d.get("id") == "email-toggle"]
+    assert len(buttons) == 1, "email-toggle button missing"
+    btn = buttons[0]
+    assert btn.get("type") == "button", "email toggle must be type=button"
+    assert btn.get("aria-expanded") == "false", "email toggle must start collapsed"
+    assert btn.get("aria-controls") == "email-reveal", "email toggle must control #email-reveal"
+    assert btn.get("data-user") == "yimingz866", f"data-user wrong: {btn.get('data-user')!r}"
+    assert btn.get("data-domain") == "gmail.com", f"data-domain wrong: {btn.get('data-domain')!r}"
+    panels = [d for t, d in p.elements if d.get("id") == "email-reveal"]
+    assert len(panels) == 1, "email reveal panel missing"
+    assert "hidden" in panels[0], "email panel must be hidden by default"
+    assert "profile__email" in panels[0].get("class", "").split(), "email panel needs profile__email class"
+    raw = raw_html()
+    aside = re.search(r"<aside\b.*?</aside>", raw, re.S)
+    assert aside, "profile aside missing"
+    aside_html = aside.group(0).lower()
+    assert "yimingz866@gmail.com" not in aside_html, "sidebar must not expose the email address in source"
+    assert "mailto:" not in aside_html, "sidebar must not contain a static mailto link"
+    visible = re.sub(r"\s+", " ", "".join(p.text)).lower()
+    assert "yimingz866@gmail.com" not in visible, "email address must not be visible text before the button is clicked"
+    css = read(CSS)
+    assert re.search(r"\[hidden\]\s*\{[^}]*display:\s*none", css), "css must enforce [hidden] display none"
+    assert 'aria-expanded="true"' in css, "css should style the open state"
+    js = read(JS)
+    for token in ("email-toggle", "email-reveal", "aria-expanded", "mailto:"):
+        assert token in js, f"main.js missing {token}"
+
+
+@check
 def nav_anchors():
     p = parsed()
     dups = sorted({i for i in p.ids if p.ids.count(i) > 1})

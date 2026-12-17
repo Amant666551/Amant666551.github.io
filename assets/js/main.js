@@ -117,8 +117,41 @@
     update();
   }
 
+  function initEmailReveal() {
+    var button = document.getElementById('email-toggle');
+    var panel = document.getElementById('email-reveal');
+    if (!button || !panel) return;
+
+    var user = button.getAttribute('data-user');
+    var domain = button.getAttribute('data-domain');
+    if (user && domain && !panel.firstChild) {
+      var address = user + '@' + domain;
+      var link = document.createElement('a');
+      link.href = 'mailto:' + address;
+      link.textContent = address;
+      panel.appendChild(link);
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    button.addEventListener('click', function () {
+      setOpen(panel.hidden);
+    });
+
+    panel.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+
   function init() {
     initTheme();
+    initEmailReveal();
     initYear();
     initScrollSpy();
   }
