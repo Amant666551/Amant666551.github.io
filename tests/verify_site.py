@@ -124,7 +124,7 @@ def required_content():
     text = re.sub(r"\s+", " ", "".join(parsed().text)).lower()
     needles = [
         "yiming zheng", "undergraduate student", "nanjing university",
-        "department of computer science and technology", "agent memory",
+        "agent memory",
         "large language models", "national scholarship", "star group",
         "institute of computing technology", "research intern",
         "nov 2026 – present", "november 2026", "2024 – present",
@@ -134,6 +134,11 @@ def required_content():
     ]
     missing = [n for n in needles if n not in text]
     assert not missing, f"missing text: {missing}"
+    role = re.search(r'<p class="profile__role">(.*?)</p>', raw, re.S)
+    assert role, "profile role block not found"
+    role_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", role.group(1))).strip().lower()
+    assert role_text == "undergraduate student nanjing university", f"sidebar role should be two lines only, got: {role_text!r}"
+    assert "department" not in role_text, "sidebar must not list a department"
     for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct", "nov"):
         assert needle in raw.lower(), f"missing in raw html: {needle}"
 
