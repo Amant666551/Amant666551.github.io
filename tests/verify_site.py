@@ -127,11 +127,14 @@ def required_content():
         "department of computer science and technology", "agent memory",
         "large language models", "national scholarship", "star group",
         "institute of computing technology", "research intern",
-        "oct 2026 – present", "2024 – present",
+        "nov 2026 – present", "november 2026", "2024 – present",
+        "research interests", "beyond academics", "internships & education",
+        "shuttlecock", "national university student shuttlecock championship",
+        "jiangsu provincial university student shuttlecock championship",
     ]
     missing = [n for n in needles if n not in text]
     assert not missing, f"missing text: {missing}"
-    for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct"):
+    for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct", "nov"):
         assert needle in raw.lower(), f"missing in raw html: {needle}"
 
 
@@ -141,14 +144,14 @@ def nav_anchors():
     dups = sorted({i for i in p.ids if p.ids.count(i) > 1})
     assert not dups, f"duplicate ids: {dups}"
     ids = set(p.ids)
-    for needed in ("about", "news", "experience", "main"):
+    for needed in ("research", "beyond", "news", "experience", "main"):
         assert needed in ids, f"missing id #{needed}"
     anchors = [d.get("href", "") for t, d in p.elements if t == "a" and d.get("href", "").startswith("#")]
     broken = [h for h in anchors if h != "#" and h[1:] not in ids]
     assert not broken, f"broken anchors: {broken}"
     m = re.search(r"<nav\b.*?</nav>", raw_html(), re.S)
     nav_hrefs = set(re.findall(r'href="(#[^"]+)"', m.group(0))) if m else set()
-    for needed in ("#about", "#news", "#experience"):
+    for needed in ("#research", "#beyond", "#news", "#experience"):
         assert needed in nav_hrefs, f"nav missing {needed}"
 
 

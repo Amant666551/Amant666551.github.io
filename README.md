@@ -18,10 +18,10 @@ docs/                    design notes and implementation plan
 
 All text lives in `index.html`:
 
-- **About** — section `#about`.
+- **Research Interests** — section `#research` (paragraph plus the `.tags` list).
+- **Beyond Academics** — section `#beyond`.
 - **News** — section `#news`; add a new `<li>` inside `.news-list` (newest first). Use a new `.news-year` block for a new year.
-- **Education & Experience** — section `#experience`; add `<li class="timeline__item">` entries inside the matching `.timeline`.
-- **Research interests (tags)** — the `.tags` list inside `#about`.
+- **Internships & Education** — section `#experience`; add `<li class="timeline__item">` entries inside the matching `.timeline` (under the `Internships` or `Education` subhead).
 
 ## Adding a publication
 
