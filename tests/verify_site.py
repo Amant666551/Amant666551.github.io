@@ -392,6 +392,27 @@ def beyond_gallery():
 
 
 @check
+def colorful_tones():
+    css = read(CSS)
+    raw = raw_html()
+    for tone in ("research", "news", "experience", "beyond"):
+        fg = f"--tone-{tone}:"
+        soft = f"--tone-{tone}-soft:"
+        assert css.count(fg) >= 3, f"expected light and both dark definitions of {fg}, got {css.count(fg)}"
+        assert css.count(soft) >= 3, f"expected light and both dark definitions of {soft}, got {css.count(soft)}"
+        assert re.search(rf"#{tone} \{{\s*--tone: var\(--tone-{tone}\)", css), f"section #{tone} should map to its tone"
+    icon = re.search(r"\.card__icon\s*\{([^}]*)\}", css)
+    assert icon and "var(--tone" in icon.group(1) and "var(--tone-soft" in icon.group(1), ".card__icon should use the section tone"
+    assert len(re.findall(r'<span class="card__icon" aria-hidden="true">', raw)) == 4, "each card head should wrap its icon in a tone tile"
+    assert '<svg class="card__icon"' not in raw, "icons should sit inside span.card__icon tiles"
+    research = re.search(r'<section class="card" id="research".*?</section>', raw, re.S).group(0)
+    assert "honored" in research.lower() and "privilege" in research.lower(), "Research Interests should sound honored about the internship"
+    beyond = re.search(r'<section\b[^>]*id="beyond".*?</section>', raw, re.S).group(0)
+    for emoji in ("💪", "🥈", "🥇", "🎉", "✨"):
+        assert emoji in beyond, f"Beyond Academics should include {emoji}"
+
+
+@check
 def js_behavior():
     if not JS.is_file():
         raise AssertionError("assets/js/main.js is missing")

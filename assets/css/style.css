@@ -16,6 +16,15 @@
   --accent-hover: #163a60;
   --accent-soft: #e8eff7;
   --chip-bg: #eef2f7;
+  /* Per-section accent tones (light) */
+  --tone-research: #4a55c9;
+  --tone-research-soft: #e7e9fc;
+  --tone-news: #b25e09;
+  --tone-news-soft: #fdeed8;
+  --tone-experience: #0f7a6c;
+  --tone-experience-soft: #dff3ec;
+  --tone-beyond: #c03d76;
+  --tone-beyond-soft: #fce5ef;
   --topbar-bg: rgba(244, 246, 248, 0.72);
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px -16px rgba(16, 24, 40, 0.16);
 
@@ -41,6 +50,15 @@
   --accent-hover: #a9c8ec;
   --accent-soft: rgba(138, 180, 227, 0.12);
   --chip-bg: rgba(138, 180, 227, 0.10);
+  /* Per-section accent tones (dark) */
+  --tone-research: #aab2ff;
+  --tone-research-soft: rgba(140, 150, 255, 0.16);
+  --tone-news: #f6bd76;
+  --tone-news-soft: rgba(246, 170, 90, 0.15);
+  --tone-experience: #6fd8c3;
+  --tone-experience-soft: rgba(90, 210, 185, 0.14);
+  --tone-beyond: #f59ac1;
+  --tone-beyond-soft: rgba(245, 140, 185, 0.15);
   --topbar-bg: rgba(14, 19, 25, 0.72);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px -18px rgba(0, 0, 0, 0.6);
 }
@@ -59,6 +77,15 @@
     --accent-hover: #a9c8ec;
     --accent-soft: rgba(138, 180, 227, 0.12);
     --chip-bg: rgba(138, 180, 227, 0.10);
+    /* Per-section accent tones (dark) */
+    --tone-research: #aab2ff;
+    --tone-research-soft: rgba(140, 150, 255, 0.16);
+    --tone-news: #f6bd76;
+    --tone-news-soft: rgba(246, 170, 90, 0.15);
+    --tone-experience: #6fd8c3;
+    --tone-experience-soft: rgba(90, 210, 185, 0.14);
+    --tone-beyond: #f59ac1;
+    --tone-beyond-soft: rgba(245, 140, 185, 0.15);
     --topbar-bg: rgba(14, 19, 25, 0.72);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px -18px rgba(0, 0, 0, 0.6);
   }
@@ -420,11 +447,44 @@ img.profile__avatar {
   border-bottom: 1px solid var(--line);
 }
 
+/* Each section maps to its own colour tone */
+
+#research {
+  --tone: var(--tone-research);
+  --tone-soft: var(--tone-research-soft);
+}
+
+#news {
+  --tone: var(--tone-news);
+  --tone-soft: var(--tone-news-soft);
+}
+
+#experience {
+  --tone: var(--tone-experience);
+  --tone-soft: var(--tone-experience-soft);
+}
+
+#beyond {
+  --tone: var(--tone-beyond);
+  --tone-soft: var(--tone-beyond-soft);
+}
+
 .card__icon {
   flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--tone-soft);
+  background-image: linear-gradient(140deg, transparent 25%, color-mix(in srgb, var(--tone) 18%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 26%, transparent);
+  color: var(--tone);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.card__icon svg {
+  display: block;
 }
 
 .card__head h2 {
@@ -470,8 +530,8 @@ img.profile__avatar {
 .tags li {
   padding: 4px 13px;
   border-radius: 999px;
-  background: var(--chip-bg);
-  color: var(--accent);
+  background: var(--tone-soft, var(--chip-bg));
+  color: var(--tone, var(--accent));
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.6;
@@ -555,7 +615,7 @@ img.profile__avatar {
 .card__toggle-count {
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--accent);
+  color: var(--tone, var(--accent));
 }
 
 .card__toggle svg {
@@ -673,8 +733,8 @@ img.profile__avatar {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--tone, var(--accent));
+  box-shadow: 0 0 0 3px var(--tone-soft, var(--accent-soft));
 }
 
 .timeline__row {

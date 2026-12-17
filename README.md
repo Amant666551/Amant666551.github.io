@@ -31,7 +31,7 @@ When you have a paper, add a section right after `#news` (the HTML comment in `i
 ```html
 <section class="card" id="publications" aria-labelledby="publications-title">
   <header class="card__head">
-    <svg class="card__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg>
+    <span class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg></span>
     <h2 id="publications-title">Publications</h2>
   </header>
   <div class="card__body">
@@ -46,6 +46,8 @@ When you have a paper, add a section right after `#news` (the HTML comment in `i
 ```
 
 Then add `<a href="#publications">Publications</a>` to the top navigation.
+
+Each card's header icon sits in a tinted tile coloured by the card's `--tone` and `--tone-soft` tokens: the card ids `#research`, `#news`, `#experience` and `#beyond` each map to a `--tone-<name>` pair defined for light and dark mode in `assets/css/style.css`. For a new card, either reuse an existing pair or add a matching `#publications { --tone: …; --tone-soft: …; }` rule.
 
 ## Changing the photo and the favicon
 
