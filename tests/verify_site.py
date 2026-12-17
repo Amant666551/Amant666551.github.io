@@ -176,7 +176,7 @@ def email_reveal():
     assert "yimingz866@gmail.com" not in visible, "email address must not be visible text before the button is clicked"
     css = read(CSS)
     assert re.search(r"\[hidden\]\s*\{[^}]*display:\s*none", css), "css must enforce [hidden] display none"
-    assert 'aria-expanded="true"' in css, "css should style the open state"
+    assert 'aria-expanded="true"' not in css, "open state must not restyle the Email button"
     js = read(JS)
     for token in ("email-toggle", "email-reveal", "aria-expanded", "mailto:"):
         assert token in js, f"main.js missing {token}"

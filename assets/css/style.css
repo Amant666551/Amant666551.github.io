@@ -393,15 +393,13 @@ img.profile__avatar {
   transition: color 0.15s ease;
 }
 
-.btn-ghost:hover,
-.btn-ghost[aria-expanded="true"] {
+.btn-ghost:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--text);
 }
 
-.btn-ghost:hover svg,
-.btn-ghost[aria-expanded="true"] svg {
+.btn-ghost:hover svg {
   color: var(--accent);
 }
 
