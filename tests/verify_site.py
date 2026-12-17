@@ -131,7 +131,7 @@ def required_content():
     ]
     missing = [n for n in needles if n not in text]
     assert not missing, f"missing text: {missing}"
-    for needle in ("mailto:yimingz866@gmail.com", "https://github.com/Amant666551", "2026", "oct"):
+    for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct"):
         assert needle in raw.lower(), f"missing in raw html: {needle}"
 
 
@@ -247,7 +247,7 @@ def js_behavior():
     r = subprocess.run(["node", "--check", str(JS)], capture_output=True, text=True)
     assert r.returncode == 0, f"node --check failed: {r.stderr.strip()[:200]}"
     js = read(JS)
-    for token in ("IntersectionObserver", "localStorage", "theme"):
+    for token in ("requestAnimationFrame", "addEventListener", "localStorage", "theme"):
         assert token in js, f"main.js missing {token}"
     p = parsed()
     scripts = [(d.get("src", ""), d) for t, d in p.elements if t == "script" and d.get("src")]
