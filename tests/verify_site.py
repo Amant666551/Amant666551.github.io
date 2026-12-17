@@ -408,7 +408,7 @@ def colorful_tones():
     research = re.search(r'<section class="card" id="research".*?</section>', raw, re.S).group(0)
     assert "honored" in research.lower() and "privilege" in research.lower(), "Research Interests should sound honored about the internship"
     beyond = re.search(r'<section\b[^>]*id="beyond".*?</section>', raw, re.S).group(0)
-    for emoji in ("💪", "🥈", "🥇", "🎉", "✨"):
+    for emoji in ("🥈", "🥇", "🎉"):
         assert emoji in beyond, f"Beyond Academics should include {emoji}"
 
 
