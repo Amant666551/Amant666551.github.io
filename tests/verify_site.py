@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Static checks for the personal homepage. Exit 0 only when every check passes."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = ROOT / "index.html"
+CSS = ROOT / "assets" / "css" / "style.css"
+JS = ROOT / "assets" / "js" / "main.js"
+FAVICON = ROOT / "assets" / "img" / "favicon.svg"
+README = ROOT / "README.md"
+
+VOID = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+
+
+class SiteParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[str] = []
+        self.errors: list[str] = []
+        self.elements: list[tuple[str, dict[str, str]]] = []
+        self.ids: list[str] = []
+        self.text: list[str] = []
+        self.jsonld: list[str] = []
+        self._script_type: str | None = None
+        self._script_buf: list[str] = []
+        self._in_title = False
+        self.title = ""
+
+    def handle_starttag(self, tag, attrs):
+        d = {k: (v if v is not None else "") for k, v in attrs}
+        self.elements.append((tag, d))
+        if "id" in d:
+            self.ids.append(d["id"])
+        if tag == "title":
+            self._in_title = True
+        if tag == "script":
+            self._script_type = d.get("type", "")
+            self._script_buf = []
+        if tag not in VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        d = {k: (v if v is not None else "") for k, v in attrs}
+        self.elements.append((tag, d))
+        if "id" in d:
+            self.ids.append(d["id"])
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        if tag == "script":
+            if self._script_type == "application/ld+json":
+                self.jsonld.append("".join(self._script_buf))
+            self._script_type = None
+        if tag in VOID:
+            return
+        if self.stack and self.stack[-1] == tag:
+            self.stack.pop()
+        else:
+            self.errors.append(f"unexpected </{tag}> (open: {self.stack[-3:]})")
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if self._script_type is not None:
+            self._script_buf.append(data)
+            return
+        if self.stack and self.stack[-1] != "style":
+            self.text.append(data)
+
+
+CHECKS = []
+
+
+def check(fn):
+    CHECKS.append(fn)
+    return fn
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def raw_html() -> str:
+    assert INDEX.is_file(), "index.html is missing"
+    return read(INDEX)
+
+
+def parsed() -> SiteParser:
+    p = SiteParser()
+    p.feed(raw_html())
+    p.close()
+    return p
+
+
+@check
+def files_exist():
+    expected = (INDEX, CSS, JS, FAVICON, README, ROOT / ".nojekyll")
+    missing = [str(p.relative_to(ROOT)) for p in expected if not p.is_file()]
+    assert not missing, "missing files: " + ", ".join(missing)
+
+
+@check
+def html_well_formed():
+    p = parsed()
+    assert not p.errors, "; ".join(p.errors[:3])
+    assert not p.stack, f"unclosed tags: {p.stack}"
+
+
+@check
+def required_content():
+    raw = raw_html()
+    text = re.sub(r"\s+", " ", "".join(parsed().text)).lower()
+    needles = [
+        "yiming zheng", "undergraduate student", "nanjing university",
+        "department of computer science and technology", "agent memory",
+        "large language models", "national scholarship", "star group",
+        "institute of computing technology", "research intern",
+        "oct 2026 – present", "2024 – present",
+    ]
+    missing = [n for n in needles if n not in text]
+    assert not missing, f"missing text: {missing}"
+    for needle in ("mailto:yimingz866@gmail.com", "https://github.com/Amant666551", "2026", "oct"):
+        assert needle in raw.lower(), f"missing in raw html: {needle}"
+
+
+@check
+def nav_anchors():
+    p = parsed()
+    dups = sorted({i for i in p.ids if p.ids.count(i) > 1})
+    assert not dups, f"duplicate ids: {dups}"
+    ids = set(p.ids)
+    for needed in ("about", "news", "experience", "main"):
+        assert needed in ids, f"missing id #{needed}"
+    anchors = [d.get("href", "") for t, d in p.elements if t == "a" and d.get("href", "").startswith("#")]
+    broken = [h for h in anchors if h != "#" and h[1:] not in ids]
+    assert not broken, f"broken anchors: {broken}"
+    m = re.search(r"<nav\b.*?</nav>", raw_html(), re.S)
+    nav_hrefs = set(re.findall(r'href="(#[^"]+)"', m.group(0))) if m else set()
+    for needed in ("#about", "#news", "#experience"):
+        assert needed in nav_hrefs, f"nav missing {needed}"
+
+
+@check
+def links_safe():
+    p = parsed()
+    anchors = [d for t, d in p.elements if t == "a"]
+    assert anchors, "no links found"
+    for d in anchors:
+        href = d.get("href", "")
+        assert href, f"anchor without href: {d}"
+        if href.startswith("http"):
+            assert d.get("target") == "_blank", f"external link missing target=_blank: {href}"
+            rel = d.get("rel", "").split()
+            assert "noopener" in rel, f"external link missing rel=noopener: {href}"
+    hrefs = {d.get("href", "") for d in anchors}
+    assert "mailto:yimingz866@gmail.com" in hrefs, "missing mailto link"
+    assert "https://github.com/Amant666551" in hrefs, "missing GitHub profile link"
+
+
+@check
+def local_assets_exist():
+    p = parsed()
+    refs: list[str] = []
+    for t, d in p.elements:
+        if t in ("a", "link"):
+            refs.append(d.get("href", ""))
+        elif t in ("script", "img", "source"):
+            refs.append(d.get("src", ""))
+    local = [r for r in refs if r and not r.startswith(("http://", "https://", "mailto:", "#"))]
+    missing = []
+    for r in local:
+        path = (ROOT / r.split("#")[0].split("?")[0]).resolve()
+        if not path.is_file():
+            missing.append(r)
+    assert not missing, f"missing local assets: {missing}"
+    icons = [d for t, d in p.elements if t == "link" and "icon" in d.get("rel", "").split()]
+    assert any(
+        d.get("type") == "image/svg+xml" and d.get("href") == "assets/img/favicon.svg" for d in icons
+    ), "favicon link missing"
+
+
+@check
+def head_meta():
+    p = parsed()
+    html = [d for t, d in p.elements if t == "html"]
+    assert html and html[0].get("lang") == "en", "html lang must be en"
+    assert len([d for t, d in p.elements if t == "title"]) == 1, "expected exactly one <title>"
+    assert "Yiming Zheng" in p.title, f"bad title: {p.title!r}"
+    metas: dict[str, str] = {}
+    for t, d in p.elements:
+        if t == "meta":
+            key = d.get("name") or d.get("property")
+            if key:
+                metas[key] = d.get("content", "")
+    assert metas.get("description", "").strip(), "meta description empty"
+    assert "width=device-width" in metas.get("viewport", ""), "viewport meta missing"
+    for k in ("og:title", "og:description", "og:url", "og:type"):
+        assert metas.get(k, "").strip(), f"missing meta {k}"
+    assert metas.get("og:type") == "website", "og:type must be website"
+    canon = [d.get("href") for t, d in p.elements if t == "link" and d.get("rel") == "canonical"]
+    assert canon == ["https://amant666551.github.io/"], f"canonical wrong: {canon}"
+
+
+@check
+def jsonld_person():
+    p = parsed()
+    assert p.jsonld, "no JSON-LD block"
+    for blob in p.jsonld:
+        data = json.loads(blob)
+        if isinstance(data, dict) and data.get("@type") == "Person" and data.get("name") == "Yiming Zheng":
+            return
+    raise AssertionError("JSON-LD Person for Yiming Zheng missing")
+
+
+@check
+def css_system():
+    css = read(CSS)
+    needles = [
+        "prefers-color-scheme", "prefers-reduced-motion: reduce", "prefers-reduced-motion: no-preference",
+        "--bg:", "--card:", "--text:", "--accent:",
+        "max-width: 920px", "max-width: 480px", ":focus-visible", "scroll-margin-top",
+        "overflow-wrap", "system-ui", "Georgia", "ui-monospace",
+    ]
+    missing = [n for n in needles if n not in css]
+    assert not missing, f"css missing: {missing}"
+    assert re.search(r"--bg:\s*#f4f6f8", css), "light --bg token mismatch"
+    assert re.search(r"--bg:\s*#0e1319", css), "dark --bg token mismatch"
+    assert "@keyframes" in css, "reveal animation missing"
+
+
+@check
+def js_behavior():
+    if not JS.is_file():
+        raise AssertionError("assets/js/main.js is missing")
+    r = subprocess.run(["node", "--check", str(JS)], capture_output=True, text=True)
+    assert r.returncode == 0, f"node --check failed: {r.stderr.strip()[:200]}"
+    js = read(JS)
+    for token in ("IntersectionObserver", "localStorage", "theme"):
+        assert token in js, f"main.js missing {token}"
+    p = parsed()
+    scripts = [(d.get("src", ""), d) for t, d in p.elements if t == "script" and d.get("src")]
+    assert len(scripts) == 1, f"expected one external script, got {[s for s, _ in scripts]}"
+    assert scripts[0][0] == "assets/js/main.js", f"unexpected script src: {scripts[0][0]}"
+    assert "defer" in scripts[0][1], "main.js must be deferred"
+    external = [d for t, d in p.elements if t == "script" and d.get("src", "").startswith("http")]
+    assert not external, "external script not allowed"
+
+
+@check
+def accessibility_basics():
+    p = parsed()
+    h1s = [d for t, d in p.elements if t == "h1"]
+    assert len(h1s) == 1, f"expected exactly one h1, got {len(h1s)}"
+    assert any(t == "a" and d.get("href") == "#main" for t, d in p.elements), "skip link missing"
+    toggle = [d for t, d in p.elements if t == "button" and d.get("id") == "theme-toggle"]
+    assert toggle and toggle[0].get("aria-label", "").strip(), "theme toggle missing aria-label"
+    raw = raw_html()
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", raw, re.S):
+        attrs, inner = m.group(1), m.group(2)
+        if "<svg" in inner and not re.sub(r"<[^>]+>", "", inner).strip():
+            assert 'aria-label="' in attrs, f"icon-only link missing aria-label: {attrs.strip()[:80]}"
+    for m in re.finditer(r"<img\b([^>]*)>", raw):
+        assert 'alt="' in m.group(1), "img missing alt"
+
+
+@check
+def no_placeholders():
+    raw = raw_html().lower()
+    for bad in ("todo", "fixme", "lorem ipsum"):
+        assert bad not in raw, f"placeholder found: {bad}"
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    passed = 0
+    for fn in CHECKS:
+        try:
+            fn()
+        except AssertionError as exc:
+            print(f"FAIL {fn.__name__}: {exc}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"FAIL {fn.__name__}: {type(exc).__name__}: {exc}")
+        else:
+            passed += 1
+            print(f"PASS {fn.__name__}")
+    print(f"{passed}/{len(CHECKS)} checks passed")
+    return 0 if passed == len(CHECKS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
