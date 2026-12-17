@@ -131,6 +131,7 @@ def required_content():
         "research interests", "beyond academics", "internships & education",
         "shuttlecock", "national university student shuttlecock championship",
         "jiangsu provincial university student shuttlecock championship",
+        "fei sun",
     ]
     missing = [n for n in needles if n not in text]
     assert not missing, f"missing text: {missing}"
@@ -223,6 +224,9 @@ def links_safe():
     hrefs = {d.get("href", "") for d in anchors}
     assert "mailto:yimingz866@gmail.com" in hrefs, "missing mailto link"
     assert "https://github.com/Amant666551" in hrefs, "missing GitHub profile link"
+    assert "https://ofey.me/" in hrefs, "missing Fei Sun homepage link"
+    research = re.search(r'<section class="card" id="research".*?</section>', raw_html(), re.S)
+    assert research and re.search(r'<a href="https://ofey\.me/"[^>]*>[^<]*Fei Sun</a>', research.group(0)), "Research Interests should link Fei Sun's name to https://ofey.me/"
 
 
 @check
