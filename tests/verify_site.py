@@ -288,6 +288,28 @@ def css_system():
 
 
 @check
+def heading_typography():
+    css = read(CSS)
+
+    def block(selector: str) -> str:
+        m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+        assert m, f"css rule not found: {selector}"
+        return m.group(1)
+
+    h2 = block(".card__head h2")
+    assert "var(--font-serif)" in h2, "section titles should use the serif display font"
+    size = re.search(r"font-size:\s*([\d.]+)rem", h2)
+    assert size and float(size.group(1)) >= 1.25, f"section titles should be at least 1.25rem, got {size.group(1) if size else None}"
+    h4 = block(".timeline__row h4")
+    assert "var(--font-serif)" in h4, "timeline entry titles should use the serif display font"
+    size4 = re.search(r"font-size:\s*([\d.]+)rem", h4)
+    assert size4 and float(size4.group(1)) >= 1.05, f"timeline entry titles should be at least 1.05rem, got {size4.group(1) if size4 else None}"
+    raw = raw_html()
+    assert "family=Newsreader" in raw, "Newsreader font link missing"
+    assert "0,6..72,500" in raw, "Newsreader 500 weight missing from font link"
+
+
+@check
 def js_behavior():
     if not JS.is_file():
         raise AssertionError("assets/js/main.js is missing")

@@ -409,21 +409,24 @@ img.profile__avatar {
 .card__head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 16px 26px;
   border-bottom: 1px solid var(--line);
 }
 
 .card__icon {
   flex: none;
+  width: 20px;
+  height: 20px;
   color: var(--accent);
 }
 
 .card__head h2 {
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.005em;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .card__body {
@@ -559,9 +562,11 @@ img.profile__avatar {
 }
 
 .timeline__row h4 {
-  font-size: 0.98rem;
-  font-weight: 600;
-  line-height: 1.5;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
 }
 
 .timeline__date {
@@ -811,6 +816,14 @@ img.profile__avatar {
 
   .card__head {
     padding: 13px 16px;
+  }
+
+  .card__head h2 {
+    font-size: 1.22rem;
+  }
+
+  .timeline__row h4 {
+    font-size: 1.04rem;
   }
 
   .card__body {
