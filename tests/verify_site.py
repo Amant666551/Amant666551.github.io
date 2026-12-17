@@ -176,7 +176,7 @@ def email_reveal():
     assert "yimingz866@gmail.com" not in visible, "email address must not be visible text before the button is clicked"
     css = read(CSS)
     assert re.search(r"\[hidden\]\s*\{[^}]*display:\s*none", css), "css must enforce [hidden] display none"
-    assert 'aria-expanded="true"' not in css, "open state must not restyle the Email button"
+    assert ".btn-ghost[aria-expanded" not in css, "open state must not restyle the Email button"
     js = read(JS)
     for token in ("email-toggle", "email-reveal", "aria-expanded", "mailto:"):
         assert token in js, f"main.js missing {token}"
@@ -195,8 +195,10 @@ def nav_anchors():
     assert not broken, f"broken anchors: {broken}"
     m = re.search(r"<nav\b.*?</nav>", raw_html(), re.S)
     nav_hrefs = set(re.findall(r'href="(#[^"]+)"', m.group(0))) if m else set()
-    for needed in ("#research", "#beyond", "#news", "#experience"):
+    for needed in ("#research", "#news", "#experience", "#beyond"):
         assert needed in nav_hrefs, f"nav missing {needed}"
+    nav_order = re.findall(r'href="(#[^"]+)"', m.group(0)) if m else []
+    assert nav_order == ["#research", "#news", "#experience", "#beyond"], f"nav order wrong: {nav_order}"
 
 
 @check
@@ -234,7 +236,7 @@ def local_assets_exist():
     assert not missing, f"missing local assets: {missing}"
     icons = [d for t, d in p.elements if t == "link" and "icon" in d.get("rel", "").split()]
     assert any(
-        d.get("type") == "image/svg+xml" and d.get("href") == "assets/img/favicon.svg" for d in icons
+        d.get("type") == "image/svg+xml" and d.get("href", "").split("?")[0] == "assets/img/favicon.svg" for d in icons
     ), "favicon link missing"
 
 
@@ -301,12 +303,66 @@ def heading_typography():
     size = re.search(r"font-size:\s*([\d.]+)rem", h2)
     assert size and float(size.group(1)) >= 1.25, f"section titles should be at least 1.25rem, got {size.group(1) if size else None}"
     h4 = block(".timeline__row h4")
-    assert "var(--font-serif)" in h4, "timeline entry titles should use the serif display font"
-    size4 = re.search(r"font-size:\s*([\d.]+)rem", h4)
-    assert size4 and float(size4.group(1)) >= 1.05, f"timeline entry titles should be at least 1.05rem, got {size4.group(1) if size4 else None}"
+    assert "var(--font-serif)" not in h4, "timeline entry titles should keep the sans font"
+    assert re.search(r"font-size:\s*0\.98rem", h4), "timeline entry titles should keep their original size"
     raw = raw_html()
     assert "family=Newsreader" in raw, "Newsreader font link missing"
     assert "0,6..72,500" in raw, "Newsreader 500 weight missing from font link"
+
+
+@check
+def portrait_and_favicon():
+    p = parsed()
+    imgs = [d for t, d in p.elements if t == "img" and "profile__avatar" in d.get("class", "").split()]
+    assert len(imgs) == 1, "profile avatar img missing"
+    avatar = imgs[0]
+    assert avatar.get("src") == "assets/img/portrait.jpg", f"avatar src wrong: {avatar.get('src')!r}"
+    assert avatar.get("alt", "").strip(), "avatar img needs alt text"
+    portrait = ROOT / "assets/img/portrait.jpg"
+    assert portrait.is_file() and portrait.stat().st_size > 5000, "portrait.jpg missing or too small"
+    raw = raw_html()
+    assert 'aria-label="Monogram YZ"' not in raw, "monogram avatar should be replaced by the photo"
+    assert 'href="assets/img/favicon.svg?v=2"' in raw, "favicon link should be cache-busted to v2"
+    fav = read(FAVICON)
+    assert ">YZ<" not in fav, "favicon should be the redesigned name mark, not the old plain YZ monogram"
+    assert "italic" in fav and "Georgia" in fav and "<path" in fav, "favicon should be an italic serif mark with a flourish"
+    assert "linearGradient" in fav, "favicon should use the gradient seal background"
+
+
+@check
+def beyond_gallery():
+    raw = raw_html()
+    order = [raw.find('id="research"'), raw.find('id="news"'), raw.find('id="experience"'), raw.find('id="beyond"')]
+    assert all(i >= 0 for i in order), f"section ids missing: {order}"
+    assert order == sorted(order), "Beyond Academics must be the last section"
+    p = parsed()
+    buttons = [d for t, d in p.elements if t == "button" and d.get("id") == "beyond-toggle"]
+    assert len(buttons) == 1, "beyond-toggle button missing"
+    btn = buttons[0]
+    assert btn.get("type") == "button", "beyond toggle must be type=button"
+    assert btn.get("aria-expanded") == "false", "Beyond section must start collapsed"
+    assert btn.get("aria-controls") == "beyond-body", "beyond toggle must control #beyond-body"
+    bodies = [d for t, d in p.elements if d.get("id") == "beyond-body"]
+    assert len(bodies) == 1, "beyond-body missing"
+    assert "hidden" in bodies[0], "Beyond body must be hidden by default"
+    beyond = re.search(r'<section\b[^>]*id="beyond".*?</section>', raw, re.S)
+    assert beyond, "beyond section missing"
+    tags = re.findall(r'<img\b[^>]*src="assets/img/beyond/[^"]+"[^>]*>', beyond.group(0))
+    srcs = [re.search(r'src="([^"]+)"', t).group(1) for t in tags]
+    assert srcs == [f"assets/img/beyond/0{i}.jpg" for i in (1, 2, 3, 4)], f"gallery images or order wrong: {srcs}"
+    for tag in tags:
+        assert re.search(r'alt="[^"]{10,}"', tag), f"gallery image needs descriptive alt: {tag[:70]}"
+        assert 'loading="lazy"' in tag, f"gallery image should lazy-load: {tag[:70]}"
+    for rel in srcs:
+        path = ROOT / rel
+        assert path.is_file() and path.stat().st_size > 5000, f"missing or tiny gallery image: {rel}"
+    assert re.search(r'<ul class="gallery__track" id="beyond-gallery"[^>]*tabindex="0"', raw), "gallery track should be focusable"
+    css = read(CSS)
+    for token in ("scroll-snap-type", "overflow-x: auto", ".gallery__nav", ".gallery__item", ".card__toggle"):
+        assert token in css, f"css missing {token}"
+    js = read(JS)
+    for token in ("beyond-toggle", "beyond-body", "beyond-gallery", "scrollBy", "gallery__item"):
+        assert token in js, f"main.js missing {token}"
 
 
 @check

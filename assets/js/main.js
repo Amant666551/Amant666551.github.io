@@ -149,9 +149,66 @@
     });
   }
 
+  function initBeyond() {
+    var toggle = document.getElementById('beyond-toggle');
+    var body = document.getElementById('beyond-body');
+    if (!toggle || !body) return;
+
+    var track = document.getElementById('beyond-gallery');
+    var prev = body.querySelector('.gallery__nav--prev');
+    var next = body.querySelector('.gallery__nav--next');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function step() {
+      var item = track && track.querySelector('.gallery__item');
+      if (!item) return 0;
+      var styles = window.getComputedStyle(track);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+      return item.getBoundingClientRect().width + gap;
+    }
+
+    function update() {
+      if (!track) return;
+      var max = track.scrollWidth - track.clientWidth;
+      if (prev) prev.disabled = track.scrollLeft <= 4;
+      if (next) next.disabled = track.scrollLeft >= max - 4;
+    }
+
+    function scrollByStep(direction) {
+      if (!track) return;
+      track.scrollBy({ left: direction * step(), behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      body.hidden = !open;
+      if (open) update();
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    body.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !body.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    if (track) {
+      if (prev) prev.addEventListener('click', function () { scrollByStep(-1); });
+      if (next) next.addEventListener('click', function () { scrollByStep(1); });
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    }
+  }
+
   function init() {
     initTheme();
     initEmailReveal();
+    initBeyond();
     initYear();
     initScrollSpy();
   }

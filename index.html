@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://amant666551.github.io/">
   <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1319" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.svg?v=2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -31,6 +31,7 @@
     "@type": "Person",
     "name": "Yiming Zheng",
     "url": "https://amant666551.github.io/",
+    "image": "https://amant666551.github.io/assets/img/portrait.jpg",
     "email": "mailto:yimingz866@gmail.com",
     "affiliation": { "@type": "CollegeOrUniversity", "name": "Nanjing University" },
     "knowsAbout": ["Agent Memory", "Large Language Models"],
@@ -46,9 +47,9 @@
       <a class="topbar__brand" href="#top">Yiming Zheng</a>
       <nav class="topbar__nav" aria-label="Primary">
         <a href="#research">Research</a>
-        <a href="#beyond" class="nav-optional">Beyond</a>
         <a href="#news">News</a>
         <a href="#experience">Experience</a>
+        <a href="#beyond" class="nav-optional">Beyond</a>
       </nav>
       <div class="topbar__actions">
         <a class="icon-btn topbar__github" href="https://github.com/Amant666551" target="_blank" rel="noopener" aria-label="GitHub profile">
@@ -65,7 +66,7 @@
   <main class="layout" id="main">
     <aside class="profile card" aria-label="Profile">
       <div class="profile__head">
-        <div class="profile__avatar" role="img" aria-label="Monogram YZ">YZ</div>
+        <img class="profile__avatar" src="assets/img/portrait.jpg" alt="Portrait of Yiming Zheng" width="128" height="128">
         <div class="profile__meta">
           <h1 class="profile__name">Yiming Zheng</h1>
           <p class="profile__role">
@@ -103,16 +104,6 @@
             <li>Agent Memory</li>
             <li>Large Language Models</li>
           </ul>
-        </div>
-      </section>
-
-      <section class="card" id="beyond" aria-labelledby="beyond-title">
-        <header class="card__head">
-          <svg class="card__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>
-          <h2 id="beyond-title">Beyond Academics</h2>
-        </header>
-        <div class="card__body">
-          <p>I have been a member of the <strong>Nanjing University shuttlecock team</strong> since 2024. In July 2026, I was runner-up in the flat-kick men's triples at the <strong>National University Student Shuttlecock Championship</strong>. In November 2026, I won the competitive men's triples and flower shuttlecock mixed team titles at the <strong>Jiangsu Provincial University Student Shuttlecock Championship</strong>.</p>
         </div>
       </section>
 
@@ -166,6 +157,43 @@
               <p class="timeline__detail">Kuang Yaming Honors School · Computer Science and Technology</p>
             </li>
           </ol>
+        </div>
+      </section>
+
+      <section class="card beyond" id="beyond" aria-labelledby="beyond-title">
+        <header class="card__head">
+          <svg class="card__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>
+          <h2 id="beyond-title">Beyond Academics</h2>
+          <button class="card__toggle" id="beyond-toggle" type="button" aria-expanded="false" aria-controls="beyond-body">
+            <span>Photos</span>
+            <span class="card__toggle-count">4</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </header>
+        <div class="card__body" id="beyond-body" hidden>
+          <p>I have been a member of the <strong>Nanjing University shuttlecock team</strong> since 2024. In July 2026, I was runner-up in the flat-kick men's triples at the <strong>National University Student Shuttlecock Championship</strong>. In November 2026, I won the competitive men's triples and flower shuttlecock mixed team titles at the <strong>Jiangsu Provincial University Student Shuttlecock Championship</strong>.</p>
+          <div class="gallery">
+            <ul class="gallery__track" id="beyond-gallery" tabindex="0" aria-label="Shuttlecock photo gallery">
+              <li class="gallery__item">
+                <img src="assets/img/beyond/01.jpg" alt="Nanjing University shuttlecock team posing on court with trophies and medals at the 2026 Jiangsu Provincial University Student Shuttlecock Championship" width="1000" height="750" loading="lazy" decoding="async">
+              </li>
+              <li class="gallery__item">
+                <img src="assets/img/beyond/02.jpg" alt="Nanjing University team on the top step of the podium at the 2026 Jiangsu Provincial University Student Shuttlecock Championship" width="1000" height="667" loading="lazy" decoding="async">
+              </li>
+              <li class="gallery__item">
+                <img src="assets/img/beyond/03.jpg" alt="Team members holding the Nanjing University flag in front of the 2026 Jiangsu Provincial University Student Shuttlecock Championship backdrop" width="1000" height="666" loading="lazy" decoding="async">
+              </li>
+              <li class="gallery__item">
+                <img src="assets/img/beyond/04.jpg" alt="Nanjing University team on the second-place podium at the 2026 National University Student Shuttlecock Championship" width="1000" height="750" loading="lazy" decoding="async">
+              </li>
+            </ul>
+            <button class="gallery__nav gallery__nav--prev" type="button" aria-label="Previous photo" aria-controls="beyond-gallery">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="gallery__nav gallery__nav--next" type="button" aria-label="Next photo" aria-controls="beyond-gallery">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
         </div>
       </section>
     </div>
