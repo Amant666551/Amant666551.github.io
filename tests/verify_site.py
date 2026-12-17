@@ -147,6 +147,13 @@ def required_content():
     assert "computer science and technology" in edu_text, f"education entry missing major: {edu_text!r}"
     assert "b.eng" not in edu_text, f"education entry should no longer use B.Eng. wording: {edu_text!r}"
     assert "department" not in edu_text, f"education entry must not list a department: {edu_text!r}"
+    intern = re.search(
+        r'<h4>Institute of Computing Technology, Chinese Academy of Sciences</h4>\s*'
+        r'<span class="timeline__date">Nov 2026 – present</span>\s*</div>\s*'
+        r'<p class="timeline__detail">Research Intern in STAR Group</p>',
+        raw,
+    )
+    assert intern, "internship entry should read ICT CAS / Nov 2026 – present / Research Intern in STAR Group"
     for needle in ("mailto:yimingz866@gmail.com", "https://github.com/amant666551", "2026", "oct", "nov"):
         assert needle in raw.lower(), f"missing in raw html: {needle}"
 
@@ -305,6 +312,8 @@ def heading_typography():
     h4 = block(".timeline__row h4")
     assert "var(--font-serif)" not in h4, "timeline entry titles should keep the sans font"
     assert re.search(r"font-size:\s*0\.98rem", h4), "timeline entry titles should keep their original size"
+    row = block(".timeline__row")
+    assert "grid-template-columns" in row, "timeline rows should keep the date aligned with the title's first line"
     raw = raw_html()
     assert "family=Newsreader" in raw, "Newsreader font link missing"
     assert "0,6..72,500" in raw, "Newsreader 500 weight missing from font link"
@@ -318,6 +327,14 @@ def portrait_and_favicon():
     avatar = imgs[0]
     assert avatar.get("src") == "assets/img/portrait.jpg", f"avatar src wrong: {avatar.get('src')!r}"
     assert avatar.get("alt", "").strip(), "avatar img needs alt text"
+    w_attr, h_attr = avatar.get("width", ""), avatar.get("height", "")
+    assert w_attr.isdigit() and h_attr.isdigit() and int(w_attr) < int(h_attr), f"avatar should keep the rectangular portrait ratio, got {w_attr}x{h_attr}"
+    css = read(CSS)
+    avatar_blocks = re.findall(r"img\.profile__avatar\s*\{([^}]*)\}", css)
+    assert len(avatar_blocks) >= 3, f"expected base and responsive avatar overrides, got {len(avatar_blocks)}"
+    for blk in avatar_blocks:
+        assert "height: auto" in blk, f"portrait avatar must keep auto height (rectangular), got: {blk.strip()}"
+    assert "aspect-ratio" in avatar_blocks[0], "base avatar rule should pin the portrait aspect ratio"
     portrait = ROOT / "assets/img/portrait.jpg"
     assert portrait.is_file() and portrait.stat().st_size > 5000, "portrait.jpg missing or too small"
     raw = raw_html()
@@ -341,10 +358,15 @@ def beyond_gallery():
     btn = buttons[0]
     assert btn.get("type") == "button", "beyond toggle must be type=button"
     assert btn.get("aria-expanded") == "false", "Beyond section must start collapsed"
-    assert btn.get("aria-controls") == "beyond-body", "beyond toggle must control #beyond-body"
+    assert btn.get("aria-controls") == "beyond-gallery-panel", "beyond toggle must control #beyond-gallery-panel"
     bodies = [d for t, d in p.elements if d.get("id") == "beyond-body"]
     assert len(bodies) == 1, "beyond-body missing"
-    assert "hidden" in bodies[0], "Beyond body must be hidden by default"
+    assert "hidden" not in bodies[0], "Beyond paragraph should be visible by default"
+    panels = [d for t, d in p.elements if d.get("id") == "beyond-gallery-panel"]
+    assert len(panels) == 1, "beyond-gallery-panel missing"
+    assert "hidden" in panels[0], "gallery panel must be hidden by default"
+    assert "gallery" in panels[0].get("class", "").split(), "gallery panel needs the gallery class"
+    assert re.search(r'id="beyond-body">\s*<p>', raw), "Beyond paragraph must sit directly in the visible card body"
     beyond = re.search(r'<section\b[^>]*id="beyond".*?</section>', raw, re.S)
     assert beyond, "beyond section missing"
     tags = re.findall(r'<img\b[^>]*src="assets/img/beyond/[^"]+"[^>]*>', beyond.group(0))
@@ -361,7 +383,7 @@ def beyond_gallery():
     for token in ("scroll-snap-type", "overflow-x: auto", ".gallery__nav", ".gallery__item", ".card__toggle"):
         assert token in css, f"css missing {token}"
     js = read(JS)
-    for token in ("beyond-toggle", "beyond-body", "beyond-gallery", "scrollBy", "gallery__item"):
+    for token in ("beyond-toggle", "beyond-gallery-panel", "beyond-gallery", "scrollBy", "gallery__item"):
         assert token in js, f"main.js missing {token}"
 
 

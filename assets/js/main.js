@@ -151,12 +151,12 @@
 
   function initBeyond() {
     var toggle = document.getElementById('beyond-toggle');
-    var body = document.getElementById('beyond-body');
-    if (!toggle || !body) return;
+    var panel = document.getElementById('beyond-gallery-panel');
+    if (!toggle || !panel) return;
 
     var track = document.getElementById('beyond-gallery');
-    var prev = body.querySelector('.gallery__nav--prev');
-    var next = body.querySelector('.gallery__nav--next');
+    var prev = panel.querySelector('.gallery__nav--prev');
+    var next = panel.querySelector('.gallery__nav--next');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function step() {
@@ -181,7 +181,7 @@
 
     function setOpen(open) {
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      body.hidden = !open;
+      panel.hidden = !open;
       if (open) update();
     }
 
@@ -189,8 +189,8 @@
       setOpen(toggle.getAttribute('aria-expanded') !== 'true');
     });
 
-    body.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !body.hidden) {
+    panel.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) {
         setOpen(false);
         toggle.focus();
       }

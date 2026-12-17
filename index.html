@@ -66,7 +66,7 @@
   <main class="layout" id="main">
     <aside class="profile card" aria-label="Profile">
       <div class="profile__head">
-        <img class="profile__avatar" src="assets/img/portrait.jpg" alt="Portrait of Yiming Zheng" width="128" height="128">
+        <img class="profile__avatar" src="assets/img/portrait.jpg" alt="Portrait of Yiming Zheng" width="500" height="700">
         <div class="profile__meta">
           <h1 class="profile__name">Yiming Zheng</h1>
           <p class="profile__role">
@@ -141,10 +141,10 @@
           <ol class="timeline">
             <li class="timeline__item">
               <div class="timeline__row">
-                <h4>STAR Group, Institute of Computing Technology, Chinese Academy of Sciences</h4>
+                <h4>Institute of Computing Technology, Chinese Academy of Sciences</h4>
                 <span class="timeline__date">Nov 2026 – present</span>
               </div>
-              <p class="timeline__detail">Research Intern</p>
+              <p class="timeline__detail">Research Intern in STAR Group</p>
             </li>
           </ol>
           <h3 class="subhead">Education</h3>
@@ -164,15 +164,15 @@
         <header class="card__head">
           <svg class="card__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>
           <h2 id="beyond-title">Beyond Academics</h2>
-          <button class="card__toggle" id="beyond-toggle" type="button" aria-expanded="false" aria-controls="beyond-body">
+          <button class="card__toggle" id="beyond-toggle" type="button" aria-expanded="false" aria-controls="beyond-gallery-panel">
             <span>Photos</span>
             <span class="card__toggle-count">4</span>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </header>
-        <div class="card__body" id="beyond-body" hidden>
+        <div class="card__body" id="beyond-body">
           <p>I have been a member of the <strong>Nanjing University shuttlecock team</strong> since 2024. In July 2026, I was runner-up in the flat-kick men's triples at the <strong>National University Student Shuttlecock Championship</strong>. In November 2026, I won the competitive men's triples and flower shuttlecock mixed team titles at the <strong>Jiangsu Provincial University Student Shuttlecock Championship</strong>.</p>
-          <div class="gallery">
+          <div class="gallery" id="beyond-gallery-panel" hidden>
             <ul class="gallery__track" id="beyond-gallery" tabindex="0" aria-label="Shuttlecock photo gallery">
               <li class="gallery__item">
                 <img src="assets/img/beyond/01.jpg" alt="Nanjing University shuttlecock team posing on court with trophies and medals at the 2026 Jiangsu Provincial University Student Shuttlecock Championship" width="1000" height="750" loading="lazy" decoding="async">

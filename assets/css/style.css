@@ -325,6 +325,12 @@ strong {
 }
 
 img.profile__avatar {
+  display: block;
+  width: 172px;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border: 1px solid var(--line);
+  border-radius: 20px;
   object-fit: cover;
 }
 
@@ -672,11 +678,10 @@ img.profile__avatar {
 }
 
 .timeline__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 16px;
+  column-gap: 16px;
 }
 
 .timeline__row h4 {
@@ -686,12 +691,11 @@ img.profile__avatar {
 }
 
 .timeline__date {
-  flex: none;
-  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--muted);
   white-space: nowrap;
+  text-align: right;
 }
 
 .timeline__detail {
@@ -757,7 +761,7 @@ img.profile__avatar {
   }
 
   .profile__email:not([hidden]),
-  .beyond .card__body:not([hidden]) {
+  .beyond .gallery:not([hidden]) {
     animation: reveal 0.22s ease both;
   }
 
@@ -816,6 +820,12 @@ img.profile__avatar {
     margin: 0;
     border-radius: 16px;
     font-size: 28px;
+  }
+
+  img.profile__avatar {
+    width: 76px;
+    height: auto;
+    border-radius: 12px;
   }
 
   .profile__meta {
@@ -925,6 +935,12 @@ img.profile__avatar {
     height: 64px;
     border-radius: 14px;
     font-size: 24px;
+  }
+
+  img.profile__avatar {
+    width: 64px;
+    height: auto;
+    border-radius: 12px;
   }
 
   .profile__name {

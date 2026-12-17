@@ -9,7 +9,7 @@ index.html               page markup and all content
 assets/css/style.css     design tokens, dark mode, responsive rules
 assets/js/main.js        theme toggle, email reveal, Beyond gallery, scroll-spy, footer year
 assets/img/favicon.svg   italic "Y" name mark (favicon)
-assets/img/portrait.jpg  profile photo (512 × 512 square crop)
+assets/img/portrait.jpg  profile photo (500 × 700, shown uncropped)
 assets/img/beyond/       Beyond Academics gallery photos (01.jpg – 04.jpg)
 tests/verify_site.py     static checks (content, links, meta, CSS/JS invariants)
 docs/                    design notes and implementation plan
@@ -20,7 +20,7 @@ docs/                    design notes and implementation plan
 All text lives in `index.html`:
 
 - **Research Interests** — section `#research` (paragraph plus the `.tags` list).
-- **Beyond Academics** — section `#beyond`, always the last card. It is collapsed by default behind the `Photos` button (`#beyond-toggle`, `aria-expanded`); clicking it unfolds the paragraph and the horizontally scrolling photo strip (`#beyond-gallery`, snap scrolling plus prev/next buttons). Photos live in `assets/img/beyond/` and are listed in order as `<li class="gallery__item">` entries inside `#beyond-gallery`; when you add or remove a photo, update the number in `.card__toggle-count` and the `width`/`height` attributes to match the resized file.
+- **Beyond Academics** — section `#beyond`, always the last card. The paragraph is always visible; only the horizontally scrolling photo strip (`#beyond-gallery-panel`, wrapping `#beyond-gallery` with snap scrolling and prev/next buttons) is collapsed by default behind the `Photos` button (`#beyond-toggle`, `aria-expanded`, `aria-controls="beyond-gallery-panel"`). Photos live in `assets/img/beyond/` and are listed in order as `<li class="gallery__item">` entries inside `#beyond-gallery`; when you add or remove a photo, update the number in `.card__toggle-count` and the `width`/`height` attributes to match the resized file.
 - **News** — section `#news`; add a new `<li>` inside `.news-list` (newest first). Use a new `.news-year` block for a new year.
 - **Internships & Education** — section `#experience`; add `<li class="timeline__item">` entries inside the matching `.timeline` (under the `Internships` or `Education` subhead).
 
@@ -49,7 +49,7 @@ Then add `<a href="#publications">Publications</a>` to the top navigation.
 
 ## Changing the photo and the favicon
 
-The sidebar avatar (`<img class="profile__avatar" …>`) and the JSON-LD `image` both point at `assets/img/portrait.jpg`, currently a 512 × 512 square crop. To change it, overwrite that file with a square image of at least 256 × 256 px.
+The sidebar avatar (`<img class="profile__avatar" …>`) and the JSON-LD `image` both point at `assets/img/portrait.jpg`, currently a 500 × 700 portrait shown uncropped — the CSS keeps the 5:7 aspect ratio (`height: auto`), so do not square-crop it. To change it, overwrite that file with a portrait image of at least 300 × 420 px and update the `width`/`height` attributes on the `<img>`.
 
 The favicon (`assets/img/favicon.svg`) is a separate name mark — an italic serif "Y" with a gold flourish on a navy seal — so it stays distinct from the photo. It is referenced as `assets/img/favicon.svg?v=2`; bump the `?v=` number after editing it so browsers drop the cached icon.
 
